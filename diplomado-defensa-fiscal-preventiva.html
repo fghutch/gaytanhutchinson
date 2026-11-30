@@ -150,6 +150,7 @@
   .lead-form .ok{display:none;text-align:center;padding:10px 0}
   .lead-form .ok h3{font-family:var(--serif);font-weight:500;font-size:1.4rem;margin-bottom:6px}
   .lead-form .ok p{color:var(--niebla);font-size:.93rem;margin-bottom:16px}
+  .lead-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   .lead-form.done .fields{display:none}.lead-form.done .ok{display:block}
   .nota-priv{font-size:.8rem;color:var(--niebla);margin-top:12px}
   .final{background:var(--marca-hondo);color:#fff;padding:60px 0;text-align:center}
@@ -300,6 +301,7 @@
             <div class="fg"><label for="ld-tel">WhatsApp</label><input id="ld-tel" name="telefono" type="tel" autocomplete="tel" placeholder="81 0000 0000" required></div>
             <div class="fg"><label for="ld-empresa">Empresa o despacho</label><input id="ld-empresa" name="empresa" type="text" autocomplete="organization"></div>
           </div>
+          <div class="hp" aria-hidden="true"><label for="ld-web">No llenar este campo</label><input id="ld-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <div class="fg"><label for="ld-puesto">Puesto o profesión</label><input id="ld-puesto" name="puesto" type="text"></div>
           <div class="chk"><input id="ld-aviso" name="aviso" type="checkbox" required><label for="ld-aviso" style="font-family:var(--sans);font-size:.85rem;letter-spacing:0;text-transform:none;color:var(--niebla);margin:0">Acepto el aviso de privacidad y que me contacten sobre este diplomado.</label></div>
           <button type="submit" class="btn btn-oro" id="ld-btn">Descargar temario (PDF)</button>
@@ -352,6 +354,7 @@
 
   (function(){
     var f=document.getElementById('leadForm'); if(!f) return;
+    var t0=Date.now(), TOKEN='gh-dfp-2027';
     var btn=document.getElementById('ld-btn'), msg=document.getElementById('ld-msg'), PDF="Diplomado_Defensa_Fiscal_Preventiva.pdf";
     function descargar(){
       var a=document.createElement('a'); a.href=PDF; a.download=PDF; document.body.appendChild(a); a.click(); a.remove();
@@ -362,7 +365,7 @@
       var datos={
         nombre:f.nombre.value.trim(), correo:f.correo.value.trim(), telefono:f.telefono.value.trim(),
         empresa:f.empresa.value.trim(), puesto:f.puesto.value.trim(),
-        programa:'Diplomado en Defensa Fiscal Preventiva', origen:location.href,
+        programa:'Diplomado en Defensa Fiscal Preventiva', origen:location.href, token:TOKEN,
         fecha:new Date().toISOString()
       };
       if(!datos.nombre||!datos.correo||!datos.telefono){msg.className='msg err';msg.textContent='Complete nombre, correo y WhatsApp.';return;}
@@ -370,6 +373,8 @@
       if(!f.aviso.checked){msg.className='msg err';msg.textContent='Acepte el aviso de privacidad para continuar.';return;}
       btn.disabled=true; btn.textContent='Enviando…';
       function listo(){ f.classList.add('done'); descargar(); }
+      /* Filtro de robots: campo oculto lleno o envío en menos de 3 segundos. Se les muestra éxito, pero no se guarda nada. */
+      if(f.website.value || Date.now()-t0<3000){ listo(); return; }
       if(SHEET_ENDPOINT.indexOf('http')!==0){ listo(); return; }
       fetch(SHEET_ENDPOINT,{method:'POST',body:new URLSearchParams(datos)})
         .then(listo).catch(listo);
