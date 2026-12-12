@@ -45,6 +45,16 @@
       "source": "/valuacion-multiplos.html",
       "destination": "/herramientas/valuacion-multiplos.html",
       "permanent": true
+    },
+    {
+      "source": "/diplomado-defensa-fiscal-preventiva.html",
+      "destination": "/bpa.html",
+      "permanent": false
+    },
+    {
+      "source": "/Diplomado_Defensa_Fiscal_Preventiva.pdf",
+      "destination": "/bpa.html",
+      "permanent": false
     }
   ]
 }
